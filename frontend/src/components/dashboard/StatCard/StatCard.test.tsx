@@ -1,55 +1,71 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import StatCard from './StatCard';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import StatCard, { type StatCardProps } from './StatCard';
+
+const baseProps: StatCardProps = {
+  label: 'Total Shipments',
+  value: '1,234',
+  trend: '+5%',
+  trendType: 'up',
+  icon: <span data-testid="stat-icon" />,
+};
+
+function renderCard(overrides: Partial<StatCardProps> = {}) {
+  return render(<StatCard {...baseProps} {...overrides} />);
+}
 
 describe('StatCard', () => {
-  it('renders the label and value', () => {
-    render(<StatCard label="Total Shipments" value={1234} />);
+  it('renders the label, value and icon', () => {
+    renderCard();
+
     expect(screen.getByText('Total Shipments')).toBeInTheDocument();
-    expect(screen.getByText('1234')).toBeInTheDocument();
+    expect(screen.getByText('1,234')).toBeInTheDocument();
+    expect(screen.getByTestId('stat-icon')).toBeInTheDocument();
   });
 
-  it('renders a string value as-is', () => {
-    render(<StatCard label="Status" value="Active" />);
-    expect(screen.getByText('Active')).toBeInTheDocument();
+  it('renders an up trend with an up arrow in the positive colour', () => {
+    const { container } = renderCard({ trend: '+5%', trendType: 'up' });
+
+    const trend = screen.getByText('+5%');
+    expect(trend).toHaveClass('text-accent-green');
+    expect(container.querySelector('.lucide-arrow-up-right')).toBeInTheDocument();
+    expect(container.querySelector('.lucide-arrow-down-right')).not.toBeInTheDocument();
   });
 
-  it('formats numeric values with thousands separators', () => {
-    render(<StatCard label="Revenue" value={1234567} />);
-    expect(screen.getByText('1,234,567')).toBeInTheDocument();
+  it('renders a down trend with a down arrow in the negative colour', () => {
+    const { container } = renderCard({ trend: '-2%', trendType: 'down' });
+
+    expect(screen.getByText('-2%')).toHaveClass('text-accent-red');
+    expect(container.querySelector('.lucide-arrow-down-right')).toBeInTheDocument();
+    expect(container.querySelector('.lucide-arrow-up-right')).not.toBeInTheDocument();
   });
 
-  it('renders a prefix and suffix around the value', () => {
-    render(<StatCard label="Revenue" value={500} prefix="$" suffix=" USD" />);
-    expect(screen.getByText(/\$500 USD/)).toBeInTheDocument();
+  it('renders a neutral trend without an arrow', () => {
+    const { container } = renderCard({ trend: '0%', trendType: 'neutral' });
+
+    expect(screen.getByText('0%')).toHaveClass('text-accent-blue');
+    expect(container.querySelector('.lucide-arrow-up-right')).not.toBeInTheDocument();
+    expect(container.querySelector('.lucide-arrow-down-right')).not.toBeInTheDocument();
   });
 
-  it('renders an up trend indicator', () => {
-    render(<StatCard label="Growth" value={10} trend="up" trendValue="+5%" />);
-    expect(screen.getByText('+5%')).toBeInTheDocument();
-    expect(screen.getByLabelText(/trend up/i)).toBeInTheDocument();
+  it('is not interactive when onClick is omitted', () => {
+    renderCard();
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('renders a down trend indicator', () => {
-    render(<StatCard label="Churn" value={3} trend="down" trendValue="-2%" />);
-    expect(screen.getByText('-2%')).toBeInTheDocument();
-    expect(screen.getByLabelText(/trend down/i)).toBeInTheDocument();
-  });
+  it('acts as a drill-down button when onClick is provided', () => {
+    const onClick = vi.fn();
+    renderCard({ onClick });
 
-  it('renders a neutral trend indicator', () => {
-    render(<StatCard label="Churn" value={3} trend="neutral" trendValue="0%" />);
-    expect(screen.getByText('0%')).toBeInTheDocument();
-    expect(screen.getByLabelText(/trend neutral/i)).toBeInTheDocument();
-  });
+    const button = screen.getByRole('button', { name: 'Total Shipments: 1,234. View details' });
+    expect(button).toHaveAttribute('tabindex', '0');
 
-  it('does not render a trend indicator when trend is omitted', () => {
-    render(<StatCard label="Total" value={1} />);
-    expect(screen.queryByLabelText(/trend/i)).not.toBeInTheDocument();
-  });
+    fireEvent.click(button);
+    fireEvent.keyDown(button, { key: 'Enter' });
+    fireEvent.keyDown(button, { key: ' ' });
+    fireEvent.keyDown(button, { key: 'a' });
 
-  it('renders the loading state', () => {
-    render(<StatCard label="Total" loading />);
-    expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.queryByText('Total')).not.toBeInTheDocument();
+    expect(onClick).toHaveBeenCalledTimes(3);
   });
 });

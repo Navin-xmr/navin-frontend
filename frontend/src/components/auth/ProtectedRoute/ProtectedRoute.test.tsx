@@ -5,7 +5,7 @@ import ProtectedRoute from './ProtectedRoute';
 import RoleGuard from '../RoleGuard';
 import { AuthProvider } from '../../../context/AuthContext';
 
-vi.mock('../../../context/WalletContext', () => ({
+vi.mock('../../../context/useWallet', () => ({
   useWallet: () => ({ disconnect: vi.fn() }),
 }));
 

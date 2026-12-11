@@ -14,7 +14,9 @@ vi.mock('../../../services/api', () => ({
   },
 }));
 
-vi.mock('../../../context/WalletContext', () => ({
+// AuthProvider imports useWallet from its source module, not the barrel,
+// so mock the source; the WalletContext barrel re-exports from it.
+vi.mock('../../../context/useWallet', () => ({
   useWallet: () => ({ disconnect: vi.fn() }),
 }));
 

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ChangePasswordForm from './ChangePasswordForm';
-import { PASSWORD_MIN_LENGTH } from '../../../utils/passwordPolicy';
+import { PASSWORD_MIN_LENGTH } from '@utils/passwordPolicy';
 
 // Mock useSettings hook
 const mockSave = vi.fn();
@@ -74,9 +74,10 @@ describe('ChangePasswordForm', () => {
     const shortPassword = 'a'.repeat(PASSWORD_MIN_LENGTH - 1);
     await fillForm('currentPass123', shortPassword, shortPassword);
 
-    expect(
-      screen.getByText(new RegExp(`at least ${PASSWORD_MIN_LENGTH} characters`, 'i')),
-    ).toBeInTheDocument();
+    // The strength meter lists the same requirement, so target the inline alert.
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      new RegExp(`at least ${PASSWORD_MIN_LENGTH} characters`, 'i'),
+    );
 
     const submitButton = screen.getByRole('button', { name: /change password|save|update/i });
     expect(submitButton).toBeDisabled();
@@ -165,7 +166,7 @@ describe('ChangePasswordForm', () => {
 
     render(<ChangePasswordForm />);
 
-    const submitButton = screen.getByRole('button', { name: /change password|save|update/i });
+    const submitButton = screen.getByRole('button', { name: /updating/i });
     expect(submitButton).toBeDisabled();
   });
 });

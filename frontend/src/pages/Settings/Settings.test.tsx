@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BrowserRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Settings from './Settings';
 
@@ -65,14 +65,25 @@ vi.mock('./sections/AddressBookSection', () => ({
   default: () => <div data-testid="address-book-section">Address Book Section</div>,
 }));
 
-const renderSettings = () => {
-  return render(
-    <BrowserRouter>
-      <Settings />
-    </BrowserRouter>,
-    { wrapper: ({ children }) => <div>{children}</div> }
-  );
+const LocationProbe = () => {
+  const location = useLocation();
+  return <div data-testid="location-search">{location.search}</div>;
 };
+
+// MemoryRouter keeps the ?tab= param isolated per test (BrowserRouter would
+// share window.location across tests).
+const renderSettings = (initialEntry = '/dashboard/settings') =>
+  render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <Settings />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+
+const currentBreadcrumbLabels = () =>
+  Array.from(
+    screen.getByRole('navigation', { name: 'Breadcrumb' }).querySelectorAll('[aria-current="page"]'),
+  ).map((el) => el.textContent);
 
 describe('Settings', () => {
   beforeEach(() => {
@@ -139,18 +150,21 @@ describe('Settings', () => {
 
     // Click on Security tab
     await user.click(screen.getByRole('tab', { name: 'Security' }));
-    expect(screen.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+    // Tab changes run in a transition, so selection updates once the lazy section loads.
     expect(await screen.findByTestId('security-section')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
 
     // Click on Notifications tab
     await user.click(screen.getByRole('tab', { name: 'Notifications' }));
-    expect(screen.getByRole('tab', { name: 'Notifications' })).toHaveAttribute('aria-selected', 'true');
+    // Tab changes run in a transition, so selection updates once the lazy section loads.
     expect(await screen.findByTestId('notifications-section')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Notifications' })).toHaveAttribute('aria-selected', 'true');
 
     // Click on Appearance tab
     await user.click(screen.getByRole('tab', { name: 'Appearance' }));
-    expect(screen.getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected', 'true');
+    // Tab changes run in a transition, so selection updates once the lazy section loads.
     expect(await screen.findByTestId('appearance-section')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('renders company-only sections when user is a company', async () => {
@@ -196,25 +210,42 @@ describe('Settings', () => {
     renderSettings();
 
     await user.click(screen.getByRole('tab', { name: 'Security' }));
-    // In a real environment, this would update the URL
-    // For now, we just verify the tab switches correctly
+    await screen.findByTestId('security-section');
+
+    expect(screen.getByTestId('location-search')).toHaveTextContent('?tab=security');
     expect(screen.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('opens the tab named in the URL', async () => {
+    renderSettings('/dashboard/settings?tab=appearance');
+
+    expect(await screen.findByTestId('appearance-section')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('does not render a company-only section from the URL for individual users', async () => {
+    mockAuthContext.role = 'individual';
+    renderSettings('/dashboard/settings?tab=api-keys');
+
+    expect(screen.queryByTestId('api-keys-section')).not.toBeInTheDocument();
+    expect(currentBreadcrumbLabels()).toEqual(['Settings', 'Settings']);
   });
 
   it('updates breadcrumb current label based on active tab', async () => {
     const user = userEvent.setup();
     renderSettings();
 
-    // Default is Profile
-    expect(screen.getByText('Profile')).toBeInTheDocument();
+    // Default is Profile (the breadcrumb renders a desktop and a mobile list)
+    await screen.findByTestId('profile-section');
+    expect(currentBreadcrumbLabels()).toEqual(['Profile', 'Profile']);
 
-    // Switch to Security
     await user.click(screen.getByRole('tab', { name: 'Security' }));
-    expect(screen.getByText('Security')).toBeInTheDocument();
+    await screen.findByTestId('security-section');
+    expect(currentBreadcrumbLabels()).toEqual(['Security', 'Security']);
 
-    // Switch to Notifications
     await user.click(screen.getByRole('tab', { name: 'Notifications' }));
-    expect(screen.getByText('Notifications')).toBeInTheDocument();
+    await screen.findByTestId('notifications-section');
+    expect(currentBreadcrumbLabels()).toEqual(['Notifications', 'Notifications']);
   });
 
   it('has accessible tab navigation', () => {

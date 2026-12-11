@@ -1,6 +1,8 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { Chip } from './Chip';
+import Chip from './Chip';
+
+const noop = () => {};
 
 describe('Chip', () => {
   it('renders the label', () => {
@@ -14,19 +16,19 @@ describe('Chip', () => {
   });
 
   it('renders a check icon when selected', () => {
-    render(<Chip label="Test Chip" selected />);
-    expect(screen.getByTestId('chip-check-icon')).toBeInTheDocument();
+    const { container } = render(<Chip label="Test Chip" selected />);
+    expect(container.querySelector('svg')).toBeInTheDocument();
   });
 
   it('does not render a check icon when not selected', () => {
-    render(<Chip label="Test Chip" />);
-    expect(screen.queryByTestId('chip-check-icon')).not.toBeInTheDocument();
+    const { container } = render(<Chip label="Test Chip" />);
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
   it('calls onRemove when the remove button is clicked', () => {
     const onRemove = vi.fn();
     render(<Chip label="Test Chip" onRemove={onRemove} />);
-    fireEvent.click(screen.getByTestId('chip-remove-button'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Test Chip' }));
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 
@@ -34,7 +36,7 @@ describe('Chip', () => {
     const onRemove = vi.fn();
     const onClick = vi.fn();
     render(<Chip label="Test Chip" onRemove={onRemove} onClick={onClick} />);
-    fireEvent.click(screen.getByTestId('chip-remove-button'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Test Chip' }));
     expect(onRemove).toHaveBeenCalledTimes(1);
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -64,24 +66,37 @@ describe('Chip', () => {
     expect(chip).toBeDisabled();
     fireEvent.click(chip);
     expect(onClick).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByTestId('chip-remove-button'));
+    const remove = screen.getByRole('button', { name: 'Remove Test Chip', hidden: true });
+    expect(remove).toBeDisabled();
+    fireEvent.click(remove);
     expect(onRemove).not.toHaveBeenCalled();
   });
 
   it('has the correct accessibility attributes', () => {
-    render(<Chip label="Test Chip" selected />);
+    render(<Chip label="Test Chip" selected onClick={noop} />);
     const chip = screen.getByRole('checkbox');
     expect(chip).toHaveAttribute('aria-checked', 'true');
     expect(chip).toHaveAttribute('aria-label', 'Test Chip');
   });
 
+  it('renders a non-interactive span without a checkbox role when onClick is absent', () => {
+    render(<Chip label="Static Tag" />);
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Static Tag').tagName).toBe('SPAN');
+  });
+
   it('applies the variant class', () => {
-    render(<Chip label="Test Chip" variant="outlined" />);
-    expect(screen.getByRole('checkbox')).toHaveClass('chip--outlined');
+    render(<Chip label="Test Chip" variant="success" onClick={noop} />);
+    expect(screen.getByRole('checkbox')).toHaveClass('bg-accent-green/10', 'text-accent-green');
+  });
+
+  it('uses the active variant when selected regardless of variant', () => {
+    render(<Chip label="Test Chip" variant="success" selected onClick={noop} />);
+    expect(screen.getByRole('checkbox')).toHaveClass('bg-accent-blue/10');
   });
 
   it('applies the size class', () => {
-    render(<Chip label="Test Chip" size="small" />);
-    expect(screen.getByRole('checkbox')).toHaveClass('chip--small');
+    render(<Chip label="Test Chip" size="sm" onClick={noop} />);
+    expect(screen.getByRole('checkbox')).toHaveClass('text-xs');
   });
 });

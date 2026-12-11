@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import Analytics from './Analytics';
 
@@ -37,9 +37,10 @@ describe('Analytics', () => {
     mockUseAnalytics.mockReturnValue({ performance, summary, isLoading: false, error: null, refetch: vi.fn() });
     render(<Analytics />);
     expect(screen.getByRole('heading', { name: 'Analytics' })).toBeInTheDocument();
-    expect(screen.getByText('Total Shipments')).toBeInTheDocument();
-    expect(screen.getByText('12')).toBeInTheDocument();
-    expect(screen.getByText('DELIVERED')).toBeInTheDocument();
+    const totalCard = screen.getByText('Total Shipments').parentElement as HTMLElement;
+    expect(within(totalCard).getByText('12')).toBeInTheDocument();
+    const deliveredRow = screen.getByText('DELIVERED').closest('tr') as HTMLElement;
+    expect(within(deliveredRow).getByText('12')).toBeInTheDocument();
     expect(screen.getByText('Shipment volume chart')).toBeInTheDocument();
   });
 

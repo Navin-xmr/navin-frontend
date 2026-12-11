@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event';
 import SessionList from './SessionList';
 
 vi.mock('@services/api/client', () => ({
-  default: {
+  apiClient: {
     get: vi.fn(),
     delete: vi.fn(),
   },
 }));
 
-import apiClient from '@services/api/client';
+import { apiClient } from '@services/api/client';
 
 const mockedGet = vi.mocked(apiClient.get);
 const mockedDelete = vi.mocked(apiClient.delete);
@@ -57,20 +57,19 @@ describe('SessionList', () => {
   });
 
   it('renders sessions with device, ip and lastActive', async () => {
-    mockedGet.mockResolvedValue({ data: sessions });
+    mockedGet.mockResolvedValue({ data: { data: sessions } });
 
     render(<SessionList />);
 
-    expect(await screen.findByText('Chrome on macOS')).toBeInTheDocument();
-    expect(screen.getByText('192.168.1.10')).toBeInTheDocument();
+    expect(await screen.findByText(/Chrome on macOS/)).toBeInTheDocument();
     expect(screen.getByText('Firefox on Windows')).toBeInTheDocument();
-    expect(screen.getByText('10.0.0.5')).toBeInTheDocument();
-    expect(screen.getByText(/2026-10-14/)).toBeInTheDocument();
-    expect(screen.getByText(/2026-10-13/)).toBeInTheDocument();
+    // ip and lastActive share one line: "<ip> · <lastActive>"
+    expect(screen.getByText('192.168.1.10 · 2026-10-14T10:00:00Z')).toBeInTheDocument();
+    expect(screen.getByText('10.0.0.5 · 2026-10-13T08:30:00Z')).toBeInTheDocument();
   });
 
   it('marks the current session and hides its revoke button', async () => {
-    mockedGet.mockResolvedValue({ data: sessions });
+    mockedGet.mockResolvedValue({ data: { data: sessions } });
 
     render(<SessionList />);
 
@@ -81,7 +80,7 @@ describe('SessionList', () => {
   });
 
   it('shows the empty state when the API returns an empty list', async () => {
-    mockedGet.mockResolvedValue({ data: [] });
+    mockedGet.mockResolvedValue({ data: { data: [] } });
 
     render(<SessionList />);
 
@@ -98,7 +97,7 @@ describe('SessionList', () => {
 
   it('revokes a non-current session and removes it from the list', async () => {
     const user = userEvent.setup();
-    mockedGet.mockResolvedValue({ data: sessions });
+    mockedGet.mockResolvedValue({ data: { data: sessions } });
     mockedDelete.mockResolvedValue({ data: {} });
 
     render(<SessionList />);
@@ -113,12 +112,12 @@ describe('SessionList', () => {
     await waitFor(() => {
       expect(screen.queryByText('Firefox on Windows')).not.toBeInTheDocument();
     });
-    expect(screen.getByText('Chrome on macOS')).toBeInTheDocument();
+    expect(screen.getByText(/Chrome on macOS/)).toBeInTheDocument();
   });
 
   it('disables the revoke button while the request is in flight', async () => {
     const user = userEvent.setup();
-    mockedGet.mockResolvedValue({ data: sessions });
+    mockedGet.mockResolvedValue({ data: { data: sessions } });
 
     let resolveDelete: (value: unknown) => void = () => {};
     mockedDelete.mockReturnValue(

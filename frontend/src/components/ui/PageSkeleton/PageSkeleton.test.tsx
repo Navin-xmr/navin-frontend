@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { PageSkeleton } from './PageSkeleton';
+import PageSkeleton from './PageSkeleton';
 
 describe('PageSkeleton', () => {
   it('renders an accessible loading status', () => {
@@ -9,26 +9,26 @@ describe('PageSkeleton', () => {
 
     const status = screen.getByRole('status', { name: 'Loading page…' });
     expect(status).toBeInTheDocument();
+    expect(status).toHaveClass('animate-pulse');
   });
 
   it('renders the expected number of placeholder blocks', () => {
-    const { container } = render(<PageSkeleton />);
+    render(<PageSkeleton />);
+    const status = screen.getByRole('status');
 
-    const blocks = container.querySelectorAll('[data-testid="skeleton-block"]');
-    expect(blocks).toHaveLength(5);
+    // one header bar + a list wrapper holding the row placeholders
+    expect(status.querySelectorAll('div')).toHaveLength(6);
   });
 
   it('renders one header block and four row blocks', () => {
-    const { container } = render(<PageSkeleton />);
+    render(<PageSkeleton />);
+    const status = screen.getByRole('status');
 
-    const headerBlocks = container.querySelectorAll(
-      '[data-testid="skeleton-block"][data-variant="header"]',
-    );
-    const rowBlocks = container.querySelectorAll(
-      '[data-testid="skeleton-block"][data-variant="row"]',
-    );
-
-    expect(headerBlocks).toHaveLength(1);
-    expect(rowBlocks).toHaveLength(4);
+    const [header, list] = Array.from(status.children);
+    expect(header).toHaveClass('h-8');
+    expect(header.children).toHaveLength(0);
+    expect(list).toHaveClass('space-y-4');
+    expect(list.children).toHaveLength(4);
+    Array.from(list.children).forEach((row) => expect(row).toHaveClass('h-16', 'rounded-xl'));
   });
 });

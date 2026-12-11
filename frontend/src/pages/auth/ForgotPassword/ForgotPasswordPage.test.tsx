@@ -24,7 +24,7 @@ describe('ForgotPasswordPage', () => {
   it('renders the forgot password form', () => {
     renderWithRouter(<ForgotPasswordPage />);
 
-    expect(screen.getByRole('heading', { name: /forgot password/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /reset password/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /send reset link/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /back to login/i })).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('ForgotPasswordPage', () => {
     await user.type(emailInput, 'invalid-email');
     await user.tab();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/email.+invalid/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/invalid email format/i);
   });
 
   it('accepts valid email format', async () => {
@@ -76,7 +76,10 @@ describe('ForgotPasswordPage', () => {
   });
 
   it('submits the form with valid email and shows success confirmation', async () => {
-    authApi.forgotPassword.mockResolvedValue({});
+    let resolveRequest: (value: unknown) => void = () => {};
+    authApi.forgotPassword.mockImplementation(
+      () => new Promise((resolve) => { resolveRequest = resolve; }),
+    );
     const user = userEvent.setup();
     renderWithRouter(<ForgotPasswordPage />);
 
@@ -87,8 +90,9 @@ describe('ForgotPasswordPage', () => {
     await user.type(emailInput, 'user@example.com');
     await user.click(submitButton);
 
-    // Should show loading state
-    expect(await screen.findByText(/submitting/i)).toBeInTheDocument();
+    // Should show loading state while the request is in flight
+    expect(await screen.findByText(/sending link/i)).toBeInTheDocument();
+    resolveRequest({});
 
     // Wait for API call
     await waitFor(() => {
@@ -99,7 +103,7 @@ describe('ForgotPasswordPage', () => {
 
     // Should show success confirmation
     expect(await screen.findByRole('heading', { name: /check your email/i })).toBeInTheDocument();
-    expect(screen.getByText(/sent.+reset.+link/i)).toBeInTheDocument();
+    expect(screen.getByText(/receive a reset link/i)).toBeInTheDocument();
   });
 
   it('shows success confirmation even when API fails for security', async () => {

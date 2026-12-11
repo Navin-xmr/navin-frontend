@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import { Avatar } from './Avatar';
+import Avatar from './Avatar';
 
 describe('Avatar', () => {
   it('renders an img with the provided src and alt=name when src is given', () => {
@@ -26,7 +26,7 @@ describe('Avatar', () => {
   });
 
   it('applies the sm size classes', () => {
-    render(<Avatar name="Jane Doe" />);
+    render(<Avatar name="Jane Doe" size="sm" />);
 
     const container = screen.getByLabelText('Jane Doe');
     expect(container).toHaveClass('w-8', 'h-8', 'text-xs');

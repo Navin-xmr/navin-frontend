@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import TableSkeleton from './TableSkeleton';
 
@@ -39,9 +39,21 @@ describe('TableSkeleton', () => {
     });
   });
 
-  it('propagates the variant prop', () => {
-    render(<TableSkeleton variant="dark" />);
-    const skeleton = screen.getByTestId('table-skeleton');
-    expect(skeleton).toHaveAttribute('data-variant', 'dark');
+  it('propagates the variant prop to every cell skeleton', () => {
+    const { container } = render(<TableSkeleton rows={2} columns={2} variant="shimmer" />);
+    const blocks = container.querySelectorAll('[aria-hidden="true"]');
+    // 2 header cells + 2x2 body cells
+    expect(blocks).toHaveLength(6);
+    blocks.forEach((block) => {
+      expect(block).not.toHaveClass('animate-pulse');
+      expect(block.querySelector('.animate-shimmer')).not.toBeNull();
+    });
+  });
+
+  it('rounds the last column fully to mimic a status pill', () => {
+    const { container } = render(<TableSkeleton rows={1} columns={3} />);
+    const bodyCells = container.querySelectorAll('tbody td [aria-hidden="true"]');
+    expect(bodyCells[2]).toHaveClass('rounded-full');
+    expect(bodyCells[0]).toHaveClass('rounded-md');
   });
 });
