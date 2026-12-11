@@ -145,6 +145,9 @@ const TwoFactorSetup: React.FC = () => {
           <div className="flex gap-2">
             <input
               type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              aria-label="Verification code"
               maxLength={6}
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
@@ -219,11 +222,18 @@ const TwoFactorSetup: React.FC = () => {
 
       {showDisableModal && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
-          <div className="bg-[#0a1a1a] border border-[#62ffff]/30 rounded-2xl p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-white mb-4">Disable Two-Factor Authentication</h3>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="disable-2fa-title"
+            className="bg-[#0a1a1a] border border-[#62ffff]/30 rounded-2xl p-6 max-w-md w-full mx-4"
+          >
+            <h3 id="disable-2fa-title" className="text-lg font-semibold text-white mb-4">Disable Two-Factor Authentication</h3>
             <p className="text-sm text-slate-400 mb-4">Enter your current password to confirm you want to disable 2FA.</p>
             <input
               type="password"
+              aria-label="Current password"
+              autoComplete="current-password"
               value={disablePassword}
               onChange={(e) => setDisablePassword(e.target.value)}
               placeholder="Enter your password"

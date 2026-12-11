@@ -64,7 +64,7 @@ const RichChartTooltip: React.FC<RichChartTooltipProps> = ({
   if (!active || items.length === 0) return null;
 
   const formatValue = (v: number, unit?: string): string => {
-    if (unit === "$") return `${v.toLocaleString()}`;
+    if (unit === "$") return `$${v.toLocaleString()}`;
     if (unit === "%") return `${v}%`;
     return `${v.toLocaleString()}${unit ? ` ${unit}` : ""}`;
   };

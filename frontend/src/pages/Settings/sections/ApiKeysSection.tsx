@@ -70,7 +70,7 @@ const ApiKeysSection: React.FC = () => {
         <div className="bg-[rgba(19,186,186,0.08)] border border-[#62ffff]/40 rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-[#62ffff]">New API Key — copy it now, it won't be shown again</p>
-            <button onClick={() => setNewKeySecret(null)} className="text-slate-400 hover:text-white"><X size={16} /></button>
+            <button type="button" onClick={() => setNewKeySecret(null)} aria-label="Dismiss new key" className="text-slate-400 hover:text-white"><X size={16} /></button>
           </div>
           <div className="flex items-center gap-2">
             <code className="flex-1 font-mono text-xs bg-black/30 px-3 py-2 rounded-lg break-all">{newKeySecret}</code>
