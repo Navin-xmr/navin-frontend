@@ -128,7 +128,9 @@ export async function readContractState<T>(
   return scValToNative(result.result.retval) as T;
 }
 
-export function toScVal(value: unknown, opts?: { type?: string }): xdr.ScVal {
+type ScValOpts = Parameters<typeof nativeToScVal>[1];
+
+export function toScVal(value: unknown, opts?: ScValOpts): xdr.ScVal {
   return opts ? nativeToScVal(value, opts) : nativeToScVal(value);
 }
 

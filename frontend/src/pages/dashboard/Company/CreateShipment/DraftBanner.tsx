@@ -2,7 +2,8 @@ import React from 'react';
 import { History } from 'lucide-react';
 
 export interface DraftBannerProps {
-  savedAt: number;
+  /** ISO timestamp from useFormDraft */
+  savedAt: string;
   onRestore: () => void;
   onDiscard: () => void;
 }

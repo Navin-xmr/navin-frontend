@@ -62,9 +62,8 @@ const ShipmentDetail: React.FC = () => {
   const [isDeliveryConfirmDialogOpen, setIsDeliveryConfirmDialogOpen] = useState(false);
   const [isConfirmingDelivery, setIsConfirmingDelivery] = useState(false);
   const [pendingDeliveryConfirmation, setPendingDeliveryConfirmation] = useState<PendingDeliveryConfirmation | null>(null);
-  const deliveryConfirmationResolver = useRef<{ resolve: () => void; reject: (error: Error) => void } | null>(null);
+  const deliveryConfirmationResolverRef = useRef<{ resolve: () => void; reject: (error: Error) => void } | null>(null);
   const milestonePagination = usePagination({ pageSize: 20, resetKey: id });
-  const [milestonePageCache, setMilestonePageCache] = useState<Record<number, MilestoneDetail[]>>({});
 
   // The server is the source of truth for status. A realtime event or an update
   // made on this page shows immediately as an override, and is dropped as soon
@@ -114,11 +113,10 @@ const ShipmentDetail: React.FC = () => {
     priority: priorityOverride ?? shipment?.priority ?? "STANDARD",
   };
 
-  React.useEffect(() => {
-    if (shipment?.priority && shipment.priority === priorityOverride) {
-      setPriorityOverride(null);
-    }
-  }, [shipment?.priority, priorityOverride]);
+  // Drop the optimistic priority once the server reports the same value.
+  if (priorityOverride && shipment?.priority === priorityOverride) {
+    setPriorityOverride(null);
+  }
 
   const getNextStatuses = (status: string): ShipmentStatus[] => {
     switch (status) {
@@ -185,7 +183,7 @@ const ShipmentDetail: React.FC = () => {
     setIsDeliveryConfirmDialogOpen,
     setIsConfirmingDelivery,
     setPendingDeliveryConfirmation,
-    deliveryConfirmationResolver,
+    deliveryConfirmationResolverRef,
     pendingDeliveryConfirmation,
     setStatusOverride,
     setIsStatusModalOpen,
@@ -215,25 +213,7 @@ const ShipmentDetail: React.FC = () => {
   // Map real shipment milestones to MilestoneDetail shape
   const milestones: MilestoneDetail[] = shipment ? toMilestoneDetails(shipment) : [];
 
-  React.useEffect(() => {
-    setMilestonePageCache({});
-  }, [id]);
-
-  React.useEffect(() => {
-    const page = milestonePagination.currentPage;
-    if (milestonePageCache[page]) return;
-    const start = milestonePagination.getOffset();
-    const pageItems = milestones.slice(start, start + milestonePagination.pageSize);
-    setMilestonePageCache((previous) => (previous[page] ? previous : { ...previous, [page]: pageItems }));
-  }, [milestonePagination.currentPage, milestonePagination.getOffset, milestonePagination.pageSize, milestonePageCache, milestones]);
-
-  const visibleMilestones = Array.from(
-    { length: milestonePagination.currentPage },
-    (_, pageIndex) => milestonePageCache[pageIndex + 1] ?? milestones.slice(
-      pageIndex * milestonePagination.pageSize,
-      (pageIndex + 1) * milestonePagination.pageSize,
-    ),
-  ).flat();
+  const visibleMilestones = milestones.slice(0, milestonePagination.currentPage * milestonePagination.pageSize);
   const hasMoreMilestones = milestonePagination.currentPage * milestonePagination.pageSize < milestones.length;
 
   // Cost breakdown: not stored on the Shipment object — passed as null until a billing API is wired

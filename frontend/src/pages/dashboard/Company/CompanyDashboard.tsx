@@ -1,7 +1,7 @@
 import React, { useState, useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Clock, CheckCircle2, Truck, ShieldCheck, Rocket, Menu, RefreshCw, Save,
+  Rocket, Menu, RefreshCw, Save,
 } from 'lucide-react';
 
 import { QuickActionsCard } from './QuickActions';

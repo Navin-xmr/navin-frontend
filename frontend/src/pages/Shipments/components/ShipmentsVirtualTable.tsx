@@ -1,6 +1,6 @@
 import React from 'react';
 import { Package } from 'lucide-react';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import type { Virtualizer } from '@tanstack/react-virtual';
 import type { Shipment } from '../../../api/shipmentApi';
 import PriorityBadge from '@components/ui/PriorityBadge';
 import StatusBadge from '../../../components/ui/StatusBadge/StatusBadge';
@@ -11,7 +11,7 @@ import { safeFormatDate } from '../../../utils/safeFormat';
 const TABLE_CLASS =
   'w-full mt-4 border-collapse text-inherit [&_th]:px-3 [&_th]:py-2.5 [&_th]:border-b [&_th]:border-[var(--border-color)] [&_th]:text-left [&_th]:leading-[1.35] [&_th]:align-middle [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-[0.02em] [&_th]:text-xs [&_th]:whitespace-nowrap [&_td]:px-3 [&_td]:py-2.5 [&_td]:border-b [&_td]:border-[var(--border-color)] [&_td]:text-left [&_td]:leading-[1.35] [&_td]:align-middle [&_td]:[overflow-wrap:anywhere]';
 
-type VirtualizerInstance = ReturnType<typeof useVirtualizer<HTMLDivElement, Element>>;
+type VirtualizerInstance = Virtualizer<HTMLDivElement, Element>;
 
 interface ShipmentsVirtualTableProps {
   shipments: Shipment[];
@@ -20,7 +20,7 @@ interface ShipmentsVirtualTableProps {
   allVisibleSelected: boolean;
   someVisibleSelected: boolean;
   visibleIds: string[];
-  parentRef: React.RefObject<HTMLDivElement>;
+  parentRef: React.RefObject<HTMLDivElement | null>;
   virtualItems: ReturnType<VirtualizerInstance['getVirtualItems']>;
   totalSize: number;
   virtualizer: VirtualizerInstance;
