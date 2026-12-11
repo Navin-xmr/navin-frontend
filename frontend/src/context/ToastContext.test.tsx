@@ -154,4 +154,22 @@ describe('ToastContext', () => {
 
     expect(screen.getByText('Bridge notification')).toBeInTheDocument();
   });
+
+  it('collapses repeated bridge toasts that share a key into one', () => {
+    render(
+      <LiveRegionProvider>
+        <ToastProvider>
+          <div>App content</div>
+        </ToastProvider>
+      </LiveRegionProvider>,
+    );
+
+    act(() => {
+      notifyToast('Network error', 'error', 'network-error');
+      notifyToast('Network error', 'error', 'network-error');
+      notifyToast('Network error', 'error', 'network-error');
+    });
+
+    expect(screen.getAllByRole('button', { name: /dismiss notification/i })).toHaveLength(1);
+  });
 });

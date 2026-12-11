@@ -30,7 +30,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   useEffect(() => {
-    registerToastBridge(addToast);
+    // The bridge's third argument is a dedupe key, not a navigation target.
+    registerToastBridge((message, type, key) => addToast(message, type, undefined, key));
     return () => registerToastBridge(undefined);
   }, [addToast]);
 
