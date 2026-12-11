@@ -1,31 +1,6 @@
-import React, { useState, useEffect, useId, useMemo } from 'react';
+import React, { useState, useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Rocket,
-  Menu,
-  RefreshCw,
-  Save,
-} from "lucide-react";
-
-import { QuickActionsCard } from "./QuickActions";
-import { useKeyboardShortcuts } from "../../../hooks/useKeyboardShortcuts";
-
-import RecentShipments from "./RecentShipments/RecentShipments";
-import RecentActivityFeed from "./RecentActivity/RecentActivityFeed";
-import ShipmentsMapWidget from "./ShipmentsMap/ShipmentsMapWidget";
-import RevenueSummaryWidget from "./RevenueSummary/RevenueSummaryWidget";
-import { CostPerRouteWidget } from "../../../components/dashboard/CostPerRouteWidget";
-import type { RouteCostData } from "../../../components/dashboard/CostPerRouteWidget/types";
-import { RevenueTargetWidget } from "../../../components/dashboard/RevenueTargetWidget";
-import PerformanceScorecardWidget from "./Scorecard/PerformanceScorecardWidget";
-import { shipmentApi } from "@services/api/endpoints/shipments";
-import OnboardingTour from "@components/onboarding/OnboardingTour";
-import {
-  isTourComplete,
-  resetTourFlag,
-} from "@components/onboarding/tourStorage";
-import type { TourStep } from "@components/onboarding/tourStorage";
-import OnboardingChecklist from "@components/onboarding/OnboardingChecklist";
   Clock, CheckCircle2, Truck, ShieldCheck, Rocket, Menu, RefreshCw, Save,
 } from 'lucide-react';
 
@@ -42,8 +17,9 @@ import { RevenueTargetWidget } from '../../../components/dashboard/RevenueTarget
 import PerformanceScorecardWidget from './Scorecard/PerformanceScorecardWidget';
 import LiveConnectionLabel from './LiveConnectionLabel';
 import ShipmentStatCards from './ShipmentStatCards';
-import OnboardingTour, { isTourComplete, resetTourFlag } from '@components/onboarding/OnboardingTour';
-import type { TourStep } from '@components/onboarding/OnboardingTour';
+import OnboardingTour from '@components/onboarding/OnboardingTour';
+import { isTourComplete, resetTourFlag } from '@components/onboarding/tourStorage';
+import type { TourStep } from '@components/onboarding/tourStorage';
 import OnboardingChecklist from '@components/onboarding/OnboardingChecklist';
 
 type DashboardWidgetId = 'map' | 'revenue' | 'scorecard' | 'targets' | 'shipments' | 'activity';
@@ -77,8 +53,7 @@ const defaultWidgetIds = dashboardPresets[2].widgets;
 
 const CompanyDashboard: React.FC = () => {
   const { t } = useTranslation('dashboard');
-  const [showTour, setShowTour] = useState(false);
-  const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
+  const [tourDismissed, setTourDismissed] = useState(isTourComplete);
   const [refreshKey, setRefreshKey] = useState(0);
   const widgetToggleId = useId();
 
@@ -95,7 +70,8 @@ const CompanyDashboard: React.FC = () => {
   });
 
   // Route cost data is now fetched via a dedicated hook
-  const { routeCostData, routeCostError, isLoading } = useRouteCostData(refreshKey);
+  const { routeCostData, routeCostError, isLoading, lastUpdated: lastRefreshed } = useRouteCostData(refreshKey);
+  const showTour = !isLoading && !tourDismissed;
 
   useKeyboardShortcuts([{ key: 'R', alt: true, callback: () => handleRefresh(), label: 'Refresh Dashboard' }]);
 
@@ -106,14 +82,6 @@ const CompanyDashboard: React.FC = () => {
     { targetId: 'tour-settlements-link', heading: t('companyDashboard.tour.settlements.heading'), body: t('companyDashboard.tour.settlements.body'), placement: 'right' },
     { targetId: 'tour-wallet', heading: t('companyDashboard.tour.wallet.heading'), body: t('companyDashboard.tour.wallet.body'), placement: 'bottom' },
   ];
-
-  useEffect(() => {
-    if (!isLoading && !isTourComplete()) setShowTour(true);
-  }, [isLoading]);
-
-  useEffect(() => {
-    if (!isLoading) setLastRefreshed(new Date());
-  }, [isLoading]);
 
   const refreshedLabel = useMemo(() => {
     if (!lastRefreshed) return 'Awaiting first refresh';
@@ -147,7 +115,7 @@ const CompanyDashboard: React.FC = () => {
 
   return (
     <div className="font-sans text-white bg-transparent w-full max-w-[1080px] mx-auto min-h-[calc(100vh-72px)] px-[46px] py-6 flex flex-col gap-8 max-md:px-4 max-md:gap-6 max-md:pb-[90px]">
-      {showTour && <OnboardingTour steps={TOUR_STEPS} onClose={() => setShowTour(false)} />}
+      {showTour && <OnboardingTour steps={TOUR_STEPS} onClose={() => setTourDismissed(true)} />}
 
       {/* Mobile header */}
       <div className="hidden max-md:flex items-center justify-between py-3">
@@ -175,7 +143,7 @@ const CompanyDashboard: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => { resetTourFlag(); setShowTour(true); }}
+            onClick={() => { resetTourFlag(); setTourDismissed(false); }}
             aria-label="Restart onboarding tour"
             className="max-md:hidden inline-flex items-center gap-2 rounded-md border border-[#1e293b] bg-[#14171e] px-3 py-1.5 text-xs font-medium text-[#94a3b8] transition-colors hover:border-[#62ffff] hover:text-[#62ffff]"
           >
