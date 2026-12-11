@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import OnboardingChecklist, {
+import OnboardingChecklist from "./OnboardingChecklist";
+import {
   DEFAULT_CHECKLIST_TASKS,
   markChecklistTaskComplete,
   readChecklistState,
   resetChecklist,
-} from "./OnboardingChecklist";
+} from "./checklistStorage";
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async () => {

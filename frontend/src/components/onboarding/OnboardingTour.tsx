@@ -1,5 +1,3 @@
-import React, { useState, useEffect, useCallback } from 'react';
-/* eslint-disable react-refresh/only-export-components */
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { X } from 'lucide-react';
 import { isTourComplete, markTourComplete } from './tourStorage';
@@ -66,18 +64,8 @@ const Popover: React.FC<PopoverProps> = ({
 }) => {
   // Only runtime-computed values (position coordinates, opacity, transition) live
   // here as inline styles. The wrapper always carries fixed + z-[9999] via Tailwind.
-  const [runtimeStyle, setRuntimeStyle] = useState<React.CSSProperties>({ opacity: 0 });
-
-  useEffect(() => {
-    if (!rect) return;
-  const popoverStyle = useMemo<React.CSSProperties>(() => {
-    if (!rect) {
-      return {
-        position: 'fixed',
-        zIndex: 9999,
-        opacity: 0,
-      };
-    }
+  const runtimeStyle = useMemo<React.CSSProperties>(() => {
+    if (!rect) return { opacity: 0 };
 
     const placement = step.placement ?? 'bottom';
     const gap = 12;
@@ -112,11 +100,7 @@ const Popover: React.FC<PopoverProps> = ({
     left = Math.max(16, Math.min(left, viewportW - popoverWidth - 16));
     top = Math.max(16, Math.min(top, viewportH - popoverEstimatedHeight - 16));
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRuntimeStyle({
     return {
-      position: 'fixed',
-      zIndex: 9999,
       top,
       left,
       width: popoverWidth,

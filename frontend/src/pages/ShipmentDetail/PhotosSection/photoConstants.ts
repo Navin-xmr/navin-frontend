@@ -10,3 +10,18 @@ export const TYPE_STYLES: Record<PhotoType, { pill: string; dot: string }> = {
   DAMAGE: { pill: "bg-[#EF4444]/15 text-[#f87171] border border-[#EF4444]/30", dot: "bg-[#EF4444]" },
   OTHER: { pill: "bg-white/8 text-[#9CA3AF] border border-white/10", dot: "bg-[#9CA3AF]" },
 };
+
+// Static class map so Tailwind can see every zoom level (no inline transform).
+export const ZOOM_SCALE_CLASSES: Record<number, string> = {
+  0.5: "scale-50",
+  0.75: "scale-75",
+  1: "scale-100",
+  1.25: "scale-125",
+  1.5: "scale-150",
+  1.75: "scale-[1.75]",
+  2: "scale-[2]",
+  2.25: "scale-[2.25]",
+  2.5: "scale-[2.5]",
+  2.75: "scale-[2.75]",
+  3: "scale-[3]",
+};

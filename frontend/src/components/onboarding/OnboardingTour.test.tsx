@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import OnboardingTour, {
+import OnboardingTour from "./OnboardingTour";
+import {
   isTourComplete,
   markTourComplete,
   resetTourFlag,
   type TourStep,
-} from "./OnboardingTour";
+} from "./tourStorage";
 
 const sampleSteps: TourStep[] = [
   {
