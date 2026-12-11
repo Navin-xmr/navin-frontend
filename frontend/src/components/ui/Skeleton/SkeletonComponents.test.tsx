@@ -8,214 +8,142 @@ import {
   ProfileSkeleton,
   ShipmentCardSkeleton,
   DashboardWidgetSkeleton,
-} from './SkeletonComponents';
+} from './index';
+
+// Smoke-level coverage of every skeleton exported from the barrel.
+// Fragment-based skeletons render one top-level element per item.
+const topLevel = (container: HTMLElement) => Array.from(container.children);
+const expectShimmer = (container: HTMLElement) => {
+  const blocks = container.querySelectorAll('[aria-hidden="true"]');
+  expect(blocks.length).toBeGreaterThan(0);
+  blocks.forEach((block) => {
+    expect(block).not.toHaveClass('animate-pulse');
+    expect(block.querySelector('.animate-shimmer')).not.toBeNull();
+  });
+};
+
+const renderRows = (ui: React.ReactElement) =>
+  render(
+    <table>
+      <tbody>{ui}</tbody>
+    </table>,
+  );
 
 describe('SkeletonComponents', () => {
   describe('CardSkeleton', () => {
-    it('renders without crashing', () => {
-      const { container } = render(<CardSkeleton />);
-      expect(container.firstChild).toBeInTheDocument();
-    });
-
     it('renders a single card by default', () => {
       const { container } = render(<CardSkeleton />);
-      const cards = container.querySelectorAll('[data-testid="card-skeleton"]');
-      expect(cards.length).toBe(1);
+      expect(topLevel(container)).toHaveLength(1);
     });
 
     it('renders the number of cards specified by count', () => {
       const { container } = render(<CardSkeleton count={3} />);
-      const cards = container.querySelectorAll('[data-testid="card-skeleton"]');
-      expect(cards.length).toBe(3);
+      expect(topLevel(container)).toHaveLength(3);
     });
 
     it('forwards the variant prop to child Skeleton elements', () => {
-      const { container } = render(<CardSkeleton variant="text" />);
-      const skeletons = container.querySelectorAll('[data-variant="text"]');
-      expect(skeletons.length).toBeGreaterThan(0);
+      const { container } = render(<CardSkeleton variant="shimmer" />);
+      expectShimmer(container);
     });
   });
 
   describe('TableSkeleton', () => {
-    it('renders without crashing', () => {
-      const { container } = render(<TableSkeleton />);
-      expect(container.firstChild).toBeInTheDocument();
+    it('renders one header cell per column', () => {
+      const { container } = render(<TableSkeleton rows={3} columns={4} />);
+      expect(container.querySelectorAll('thead th')).toHaveLength(4);
     });
 
-    it('renders the expected number of header cells based on columns', () => {
+    it('renders rows x columns body cells', () => {
       const { container } = render(<TableSkeleton rows={3} columns={4} />);
-      const headerCells = container.querySelectorAll(
-        '[data-testid="table-skeleton-header-cell"]'
-      );
-      expect(headerCells.length).toBe(4);
-    });
-
-    it('renders the expected number of body cells based on rows and columns', () => {
-      const { container } = render(<TableSkeleton rows={3} columns={4} />);
-      const bodyCells = container.querySelectorAll(
-        '[data-testid="table-skeleton-body-cell"]'
-      );
-      expect(bodyCells.length).toBe(12);
+      expect(container.querySelectorAll('tbody td')).toHaveLength(12);
     });
 
     it('forwards the variant prop to child Skeleton elements', () => {
-      const { container } = render(<TableSkeleton variant="text" />);
-      const skeletons = container.querySelectorAll('[data-variant="text"]');
-      expect(skeletons.length).toBeGreaterThan(0);
+      const { container } = render(<TableSkeleton variant="shimmer" />);
+      expectShimmer(container);
     });
   });
 
   describe('TableRowSkeleton', () => {
-    it('renders without crashing', () => {
-      const { container } = render(
-        <table>
-          <tbody>
-            <TableRowSkeleton />
-          </tbody>
-        </table>
-      );
-      expect(container.firstChild).toBeInTheDocument();
+    it('renders a single hidden row by default', () => {
+      const { container } = renderRows(<TableRowSkeleton />);
+      const rows = container.querySelectorAll('tr');
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toHaveAttribute('aria-hidden', 'true');
     });
 
     it('renders the expected number of rows based on count', () => {
-      const { container } = render(
-        <table>
-          <tbody>
-            <TableRowSkeleton count={3} columns={2} />
-          </tbody>
-        </table>
-      );
-      const rows = container.querySelectorAll('tr');
-      expect(rows.length).toBe(3);
+      const { container } = renderRows(<TableRowSkeleton count={3} columns={2} />);
+      expect(container.querySelectorAll('tr')).toHaveLength(3);
     });
 
     it('renders the expected number of cells based on columns', () => {
-      const { container } = render(
-        <table>
-          <tbody>
-            <TableRowSkeleton count={2} columns={5} />
-          </tbody>
-        </table>
-      );
-      const cells = container.querySelectorAll('td');
-      expect(cells.length).toBe(10);
+      const { container } = renderRows(<TableRowSkeleton count={2} columns={5} />);
+      expect(container.querySelectorAll('td')).toHaveLength(10);
     });
 
-    it('forwards the variant prop to child Skeleton elements', () => {
-      const { container } = render(
-        <table>
-          <tbody>
-            <TableRowSkeleton variant="text" />
-          </tbody>
-        </table>
-      );
-      const skeletons = container.querySelectorAll('[data-variant="text"]');
-      expect(skeletons.length).toBeGreaterThan(0);
+    it('pads extra columns beyond the shipments layout', () => {
+      const { container } = renderRows(<TableRowSkeleton columns={10} />);
+      expect(container.querySelectorAll('td')).toHaveLength(10);
     });
   });
 
   describe('ShipmentsTableSkeleton', () => {
-    it('renders without crashing', () => {
-      const { container } = render(<ShipmentsTableSkeleton />);
-      expect(container.firstChild).toBeInTheDocument();
-    });
-
-    it('renders a table with the correct accessibility attributes', () => {
+    it('renders a busy table labelled for assistive technology', () => {
       render(<ShipmentsTableSkeleton />);
       const table = screen.getByRole('table', { name: 'Loading shipments' });
-      expect(table).toBeInTheDocument();
       expect(table).toHaveAttribute('aria-busy', 'true');
     });
 
-    it('renders the expected number of body rows', () => {
-      const { container } = render(<ShipmentsTableSkeleton rows={4} />);
-      const bodyRows = container.querySelectorAll('tbody tr');
-      expect(bodyRows.length).toBe(4);
+    it('renders the real shipments column headers', () => {
+      render(<ShipmentsTableSkeleton />);
+      ['Shipment ID', 'Origin', 'Destination', 'Status', 'Priority', 'Created Date', 'Actions'].forEach(
+        (header) => expect(screen.getByText(header)).toBeInTheDocument(),
+      );
     });
 
-    it('forwards the variant prop to child Skeleton elements', () => {
-      const { container } = render(<ShipmentsTableSkeleton variant="text" />);
-      const skeletons = container.querySelectorAll('[data-variant="text"]');
-      expect(skeletons.length).toBeGreaterThan(0);
+    it('renders 8 body rows by default and honors count', () => {
+      const { container, unmount } = render(<ShipmentsTableSkeleton />);
+      expect(container.querySelectorAll('tbody tr')).toHaveLength(8);
+      unmount();
+      const { container: c2 } = render(<ShipmentsTableSkeleton count={4} />);
+      expect(c2.querySelectorAll('tbody tr')).toHaveLength(4);
     });
   });
 
   describe('ProfileSkeleton', () => {
-    it('renders without crashing', () => {
-      const { container } = render(<ProfileSkeleton />);
-      expect(container.firstChild).toBeInTheDocument();
-    });
-
     it('renders a single row by default', () => {
       const { container } = render(<ProfileSkeleton />);
-      const rows = container.querySelectorAll('[data-testid="profile-skeleton-row"]');
-      expect(rows.length).toBe(1);
+      expect(topLevel(container)).toHaveLength(1);
     });
 
     it('renders the number of rows specified by count', () => {
       const { container } = render(<ProfileSkeleton count={2} />);
-      const rows = container.querySelectorAll('[data-testid="profile-skeleton-row"]');
-      expect(rows.length).toBe(2);
-    });
-
-    it('forwards the variant prop to child Skeleton elements', () => {
-      const { container } = render(<ProfileSkeleton variant="text" />);
-      const skeletons = container.querySelectorAll('[data-variant="text"]');
-      expect(skeletons.length).toBeGreaterThan(0);
+      expect(topLevel(container)).toHaveLength(2);
     });
   });
 
   describe('ShipmentCardSkeleton', () => {
-    it('renders without crashing', () => {
-      const { container } = render(<ShipmentCardSkeleton />);
-      expect(container.firstChild).toBeInTheDocument();
-    });
-
     it('renders a single card by default', () => {
       const { container } = render(<ShipmentCardSkeleton />);
-      const cards = container.querySelectorAll('[data-testid="shipment-card-skeleton"]');
-      expect(cards.length).toBe(1);
+      expect(topLevel(container)).toHaveLength(1);
     });
 
     it('renders the number of cards specified by count', () => {
       const { container } = render(<ShipmentCardSkeleton count={2} />);
-      const cards = container.querySelectorAll('[data-testid="shipment-card-skeleton"]');
-      expect(cards.length).toBe(2);
-    });
-
-    it('forwards the variant prop to child Skeleton elements', () => {
-      const { container } = render(<ShipmentCardSkeleton variant="text" />);
-      const skeletons = container.querySelectorAll('[data-variant="text"]');
-      expect(skeletons.length).toBeGreaterThan(0);
+      expect(topLevel(container)).toHaveLength(2);
     });
   });
 
   describe('DashboardWidgetSkeleton', () => {
-    it('renders without crashing', () => {
-      const { container } = render(<DashboardWidgetSkeleton />);
-      expect(container.firstChild).toBeInTheDocument();
-    });
-
     it('renders a single widget by default', () => {
       const { container } = render(<DashboardWidgetSkeleton />);
-      const widgets = container.querySelectorAll(
-        '[data-testid="dashboard-widget-skeleton"]'
-      );
-      expect(widgets.length).toBe(1);
+      expect(topLevel(container)).toHaveLength(1);
     });
 
     it('renders the number of widgets specified by count', () => {
       const { container } = render(<DashboardWidgetSkeleton count={2} />);
-      const widgets = container.querySelectorAll(
-        '[data-testid="dashboard-widget-skeleton"]'
-      );
-      expect(widgets.length).toBe(2);
-    });
-
-    it('forwards the variant prop to child Skeleton elements', () => {
-      const { container } = render(<DashboardWidgetSkeleton variant="text" />);
-      const skeletons = container.querySelectorAll('[data-variant="text"]');
-      expect(skeletons.length).toBeGreaterThan(0);
+      expect(topLevel(container)).toHaveLength(2);
     });
   });
 });

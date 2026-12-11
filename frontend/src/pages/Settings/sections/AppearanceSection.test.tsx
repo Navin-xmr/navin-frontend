@@ -32,8 +32,11 @@ describe('AppearanceSection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockTheme.theme = 'dark';
-    delete (window as { location?: unknown }).location;
-    window.location = { reload: vi.fn() } as unknown as Location;
+    Object.defineProperty(window, 'location', {
+      value: { reload: vi.fn() },
+      writable: true,
+      configurable: true,
+    });
   });
 
   it('renders appearance section with theme options', () => {
@@ -97,13 +100,13 @@ describe('AppearanceSection', () => {
 
   it('removes theme preference and reloads when system button is clicked', async () => {
     const user = userEvent.setup();
-    const removeItemSpy = vi.spyOn(Storage.prototype, 'removeItem');
+    localStorage.setItem('navin-theme', 'dark');
     render(<AppearanceSection />);
 
     const systemButton = screen.getByRole('button', { name: /system/i });
     await user.click(systemButton);
 
-    expect(removeItemSpy).toHaveBeenCalledWith('navin-theme');
+    expect(localStorage.getItem('navin-theme')).toBeNull();
     expect(window.location.reload).toHaveBeenCalled();
   });
 

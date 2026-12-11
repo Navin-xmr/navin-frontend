@@ -244,9 +244,11 @@ const PhotoUpload: React.FC<PhotoUploadProps> = ({
               <span>Uploading photos…</span>
               <span className="tabular-nums font-medium text-white/70">{uploadProgress}%</span>
             </div>
-            <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#00d4c8] to-[#009990] transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
-            </div>
+            <progress
+              value={uploadProgress}
+              max={100}
+              className="block w-full h-1.5 rounded-full overflow-hidden appearance-none bg-white/10 [&::-webkit-progress-bar]:bg-white/10 [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-value]:bg-gradient-to-r [&::-webkit-progress-value]:from-[#00d4c8] [&::-webkit-progress-value]:to-[#009990] [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:transition-all [&::-webkit-progress-value]:duration-300 [&::-moz-progress-bar]:bg-gradient-to-r [&::-moz-progress-bar]:from-[#00d4c8] [&::-moz-progress-bar]:to-[#009990]"
+            />
           </div>
         )}
 

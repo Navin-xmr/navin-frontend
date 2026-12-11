@@ -1,10 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { CopyToClipboard } from './CopyToClipboard';
+import CopyToClipboard from './CopyToClipboard';
 import { ToastProvider } from '../../../context/ToastContext';
+import { LiveRegionProvider } from '../../../context/LiveRegionContext';
 
 const renderWithProvider = (ui: React.ReactElement) => {
-  return render(<ToastProvider>{ui}</ToastProvider>);
+  return render(
+    <LiveRegionProvider>
+      <ToastProvider>{ui}</ToastProvider>
+    </LiveRegionProvider>,
+  );
 };
 
 describe('CopyToClipboard', () => {
@@ -55,7 +60,9 @@ describe('CopyToClipboard', () => {
       ).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/copied/i)).toBeInTheDocument();
+    // The success message is shown as a toast (and echoed to the live region).
+    expect(screen.getAllByText('Copied to clipboard').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Dismiss notification' })).toBeInTheDocument();
   });
 
   it('shows the error toast "Failed to copy to clipboard" when writeText rejects', async () => {

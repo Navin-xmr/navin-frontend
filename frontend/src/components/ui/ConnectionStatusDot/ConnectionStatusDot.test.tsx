@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import { ConnectionStatusDot } from './ConnectionStatusDot';
-import type { ConnectionStatus } from './ConnectionStatusDot';
+import ConnectionStatusDot from './ConnectionStatusDot';
+import type { ConnectionStatus } from '@services/realtime/realtimeService';
 
 describe('ConnectionStatusDot', () => {
   const baseClasses = ['inline-block', 'w-2', 'h-2', 'rounded-full'];
@@ -13,22 +13,22 @@ describe('ConnectionStatusDot', () => {
   }> = [
     {
       status: 'connected',
-      title: 'Connected',
+      title: 'Real-time connected',
       colorClass: 'bg-green-400',
     },
     {
       status: 'reconnecting',
-      title: 'Reconnecting',
+      title: 'Reconnecting…',
       colorClass: 'bg-yellow-400',
     },
     {
       status: 'disconnected',
-      title: 'Disconnected',
+      title: 'Disconnected — polling fallback active',
       colorClass: 'bg-red-500',
     },
     {
       status: 'offline',
-      title: 'Offline',
+      title: 'Live updates unavailable — refresh to see changes',
       colorClass: 'bg-gray-500',
     },
   ];
@@ -52,7 +52,7 @@ describe('ConnectionStatusDot', () => {
   it('renders a span element', () => {
     render(<ConnectionStatusDot status="connected" />);
 
-    const dot = screen.getByTitle('Connected');
+    const dot = screen.getByTitle('Real-time connected');
     expect(dot.tagName).toBe('SPAN');
   });
 });

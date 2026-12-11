@@ -90,12 +90,11 @@ describe('ConfirmDialog', () => {
     const onClose = vi.fn();
     render(<ConfirmDialog {...defaultProps} onClose={onClose} />);
 
-    const dialog = screen.getByRole('dialog');
-    await user.click(dialog);
+    // The dialog role sits on the full-screen backdrop; the panel is its child.
+    await user.click(screen.getByText(defaultProps.title));
     expect(onClose).not.toHaveBeenCalled();
 
-    const backdrop = dialog.parentElement as HTMLElement;
-    fireEvent.click(backdrop);
+    fireEvent.click(screen.getByRole('dialog'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -104,7 +103,7 @@ describe('ConfirmDialog', () => {
 
     expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm' }).querySelector('.animate-spin')).toBeInTheDocument();
   });
 
   it('renders the custom confirmLabel', () => {

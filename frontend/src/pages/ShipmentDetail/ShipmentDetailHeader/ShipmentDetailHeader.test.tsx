@@ -45,9 +45,15 @@ describe('ShipmentDetailHeader', () => {
     expect(screen.getByText('Update Status')).toBeInTheDocument();
 
     await user.click(screen.getByLabelText('Change priority'));
-    await user.click(screen.getByText('Urgent'));
+    const save = screen.getByRole('button', { name: 'Save priority' });
+    expect(save).toBeDisabled();
 
+    await user.click(screen.getByText('Urgent'));
+    expect(onUpdatePriority).not.toHaveBeenCalled();
+
+    await user.click(save);
     expect(onUpdatePriority).toHaveBeenCalledWith('URGENT');
+    expect(screen.queryByRole('button', { name: 'Save priority' })).not.toBeInTheDocument();
   });
 
   it('shows a Raise Dispute action only once the shipment is delivered', () => {

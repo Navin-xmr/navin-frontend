@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut, Maximize2, AlertTriangle, Loader2 } from "lucide-react";
 import type { PhotoType } from "@/types/shipmentPhoto";
-import { TYPE_STYLES } from "../photoConstants";
+import { TYPE_STYLES, ZOOM_SCALE_CLASSES } from "../photoConstants";
 
 /** Portal-based lightbox — fully independent of parent DOM */
 export interface PhotoLightboxProps {
@@ -66,8 +66,7 @@ const PhotoLightbox: React.FC<PhotoLightboxProps> = ({ items, index, onClose, on
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[999] flex flex-col items-center justify-center select-none"
-      style={{ background: "rgba(0,0,0,0.92)", backdropFilter: "blur(12px)" }}
+      className="fixed inset-0 z-[999] flex flex-col items-center justify-center select-none bg-black/92 backdrop-blur-[12px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -77,8 +76,7 @@ const PhotoLightbox: React.FC<PhotoLightboxProps> = ({ items, index, onClose, on
     >
       {/* ── Top bar ──────────────────────────────────────────────────── */}
       <div
-        className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 py-3 sm:px-3 sm:py-2"
-        style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%)" }}
+        className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 py-3 sm:px-3 sm:py-2 bg-gradient-to-b from-black/70 to-transparent"
         onClick={(e) => e.stopPropagation()}
       >
         <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wide ${s.pill}`}>
@@ -93,8 +91,7 @@ const PhotoLightbox: React.FC<PhotoLightboxProps> = ({ items, index, onClose, on
 
       {/* ── Image area ───────────────────────────────────────────────── */}
       <div
-        className="relative w-full flex items-center justify-center px-14 py-20 sm:px-10 sm:py-16 max-w-5xl mx-auto"
-        style={{ minHeight: "100vh" }}
+        className="relative w-full min-h-screen flex items-center justify-center px-14 py-20 sm:px-10 sm:py-16 max-w-5xl mx-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {!imgLoaded && !imgError && (
@@ -118,8 +115,7 @@ const PhotoLightbox: React.FC<PhotoLightboxProps> = ({ items, index, onClose, on
         <img
           src={item.url}
           alt={`Shipment photo - ${item.type}`}
-          className={`max-w-full max-h-[70vh] sm:max-h-[60vh] w-auto h-auto object-contain rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-transform duration-200 ease-out ${!imgLoaded && !imgError ? "opacity-0 absolute" : "opacity-100"}`}
-          style={{ transform: `scale(${zoom})` }}
+          className={`max-w-full max-h-[70vh] sm:max-h-[60vh] w-auto h-auto object-contain rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-transform duration-200 ease-out ${ZOOM_SCALE_CLASSES[zoom] ?? "scale-100"} ${!imgLoaded && !imgError ? "opacity-0 absolute" : "opacity-100"}`}
           draggable={false}
           onLoad={() => setImgLoaded(true)}
           onError={() => setImgError(true)}
@@ -160,8 +156,7 @@ const PhotoLightbox: React.FC<PhotoLightboxProps> = ({ items, index, onClose, on
 
       {/* ── Bottom label ─────────────────────────────────────────────── */}
       <div
-        className="absolute bottom-0 left-0 right-0 flex items-center justify-center px-4 py-4 sm:py-3 text-white/40 text-xs text-center"
-        style={{ background: "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%)" }}
+        className="absolute bottom-0 left-0 right-0 flex items-center justify-center px-4 py-4 sm:py-3 text-white/40 text-xs text-center bg-gradient-to-t from-black/70 to-transparent"
         onClick={(e) => e.stopPropagation()}
       >
         {item.label}

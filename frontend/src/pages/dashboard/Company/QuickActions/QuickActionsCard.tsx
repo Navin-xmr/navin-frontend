@@ -53,9 +53,9 @@ export function QuickActionsCard(_props: QuickActionsCardProps) {
             key={action.route}
             className="border border-[#1e293b] rounded-lg px-3 py-2 hover:bg-[rgba(19,186,186,0.08)] hover:border-[rgba(98,255,255,0.2)] transition-colors"
           >
-            <Link to={action.route} className="flex items-center gap-3">
+            <Link to={action.route} className="flex items-center gap-3" aria-keyshortcuts={action.shortcut}>
               <span className="flex-shrink-0">{action.icon}</span>
-              <span className="flex-1 text-[#cbd5e1] text-sm">{action.label}</span>
+              <span className="flex-1 text-[#cbd5e1] text-sm">{action.label}</span>{" "}
               <kbd className="text-[10px] font-mono bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.15)] rounded px-1.5 py-0.5 text-[#94a3b8]">
                 {action.shortcut}
               </kbd>

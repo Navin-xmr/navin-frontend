@@ -1,17 +1,10 @@
-import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
-import InlineEditField from './InlineEditField';
+import InlineEditField, { type InlineEditFieldProps } from './InlineEditField';
 
-interface DefaultProps {
-  value: string;
-  onSave: (value: string) => Promise<void> | void;
-  [key: string]: unknown;
-}
-
-const setup = (overrides: Partial<DefaultProps> = {}) => {
-  const props: DefaultProps = {
+const setup = (overrides: Partial<InlineEditFieldProps> = {}) => {
+  const props: InlineEditFieldProps = {
     value: 'Initial value',
     onSave: vi.fn().mockResolvedValue(undefined),
     ...overrides,
@@ -106,10 +99,10 @@ describe('InlineEditField', () => {
   it('shows a validation error and does not call onSave when validation fails', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn().mockResolvedValue(undefined);
-    const validate = vi.fn((value: string) =>
+    const validation = vi.fn((value: string) =>
       value.trim().length === 0 ? 'Value is required' : null,
     );
-    setup({ value: 'Original', onSave, validate });
+    setup({ value: 'Original', onSave, validation });
 
     await user.click(screen.getByRole('button', { name: /edit field/i }));
     const input = screen.getByRole('textbox');
@@ -117,6 +110,7 @@ describe('InlineEditField', () => {
     await user.click(screen.getByRole('button', { name: /save changes/i }));
 
     expect(await screen.findByText('Value is required')).toBeInTheDocument();
+    expect(validation).toHaveBeenCalledWith('');
     expect(onSave).not.toHaveBeenCalled();
   });
 

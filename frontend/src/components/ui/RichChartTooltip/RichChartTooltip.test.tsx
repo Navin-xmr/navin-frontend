@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { RichChartTooltip } from './RichChartTooltip';
+import RichChartTooltip from './RichChartTooltip';
 
 describe('RichChartTooltip', () => {
   it('renders nothing when active is false', () => {
@@ -81,14 +81,20 @@ describe('RichChartTooltip', () => {
         items={[
           { label: 'Revenue', value: 1234, trend: 'up' },
           { label: 'Orders', value: 56, trend: 'down' },
-          { label: 'Returns', value: 3, trend: 'flat' },
+          { label: 'Returns', value: 3, trend: 'neutral' },
         ]}
       />,
     );
 
-    expect(screen.getByText('▲')).toBeInTheDocument();
-    expect(screen.getByText('▼')).toBeInTheDocument();
-    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('Revenue: up')).toBeInTheDocument();
+    expect(screen.getByText('Orders: down')).toBeInTheDocument();
+    expect(screen.getByText('Returns: neutral')).toBeInTheDocument();
+    // one icon per trend row: up (green), down (red), neutral (slate)
+    const icons = screen.getByRole('tooltip').querySelectorAll('svg[aria-hidden="true"]');
+    expect(icons).toHaveLength(3);
+    expect(icons[0]).toHaveClass('text-[#10b981]');
+    expect(icons[1]).toHaveClass('text-[#ef4444]');
+    expect(icons[2]).toHaveClass('text-[#64748b]');
   });
 
   it('renders custom trendLabel when provided', () => {
@@ -109,12 +115,13 @@ describe('RichChartTooltip', () => {
       <RichChartTooltip
         active={true}
         items={[{ label: 'Revenue', value: 1234 }]}
-        total={{ label: 'Total', value: 1234 }}
+        totalLabel="Total"
+        totalValue="$1,234"
       />,
     );
 
     expect(screen.getByText('Total')).toBeInTheDocument();
-    expect(screen.getByText('1,234')).toBeInTheDocument();
+    expect(screen.getByText('$1,234')).toBeInTheDocument();
   });
 
   it('renders action buttons and invokes onClick without bubbling', () => {
@@ -146,8 +153,9 @@ describe('RichChartTooltip', () => {
       />,
     );
 
-    const dot = container.querySelector('[data-testid="color-indicator"]');
+    const dot = container.querySelector('span.rounded-full');
     expect(dot).toBeInTheDocument();
+    expect(dot).toHaveAttribute('aria-hidden', 'true');
     expect(dot).toHaveStyle({ backgroundColor: '#ff0000' });
   });
 
@@ -160,7 +168,7 @@ describe('RichChartTooltip', () => {
     );
 
     expect(
-      container.querySelector('[data-testid="color-indicator"]'),
+      container.querySelector('span.rounded-full'),
     ).not.toBeInTheDocument();
   });
 });

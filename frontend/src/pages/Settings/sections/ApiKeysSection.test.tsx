@@ -1,8 +1,19 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render as rtlRender, screen, waitFor, within } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { ToastProvider } from '@context/ToastContext';
+import { LiveRegionProvider } from '@context/LiveRegionContext';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ApiKeysSection from './ApiKeysSection';
 import type { AxiosResponse } from 'axios';
+
+// The one-time secret panel renders CopyToClipboard, which reports through toasts.
+const render = (ui: ReactElement) =>
+  rtlRender(
+    <LiveRegionProvider>
+      <ToastProvider>{ui}</ToastProvider>
+    </LiveRegionProvider>,
+  );
 
 const mockApiClient = vi.hoisted(() => ({
   get: vi.fn(),
@@ -141,7 +152,21 @@ describe('ApiKeysSection', () => {
     } as AxiosResponse);
 
     mockApiClient.post.mockImplementation(
-      () => new Promise((resolve) => setTimeout(resolve, 100))
+      () =>
+        new Promise((resolve) =>
+          setTimeout(
+            () =>
+              resolve({
+                data: {
+                  data: {
+                    key: { id: 'key-slow', name: 'Test Key', createdAt: '2024-01-25T12:00:00Z', scopes: [] },
+                    secret: 'sk_test_slow',
+                  },
+                },
+              }),
+            100,
+          ),
+        ),
     );
 
     render(<ApiKeysSection />);
@@ -152,6 +177,7 @@ describe('ApiKeysSection', () => {
     await user.click(screen.getByRole('button', { name: /Generate Key/i }));
 
     expect(screen.getByText('Generating…')).toBeInTheDocument();
+    expect(await screen.findByText('sk_test_slow')).toBeInTheDocument();
   });
 
   it('allows closing the secret display modal', async () => {
@@ -179,7 +205,7 @@ describe('ApiKeysSection', () => {
     await screen.findByText(/copy it now/i);
 
     // Close the secret display
-    const closeButton = screen.getByRole('button', { name: '' }); // X button
+    const closeButton = screen.getByRole('button', { name: /dismiss new key/i });
     await user.click(closeButton);
 
     expect(screen.queryByText(/copy it now/i)).not.toBeInTheDocument();

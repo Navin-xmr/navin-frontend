@@ -47,7 +47,7 @@ describe('WalletConnectButton', () => {
     render(<WalletConnectButton />);
 
     expect(screen.getByText('GABCD...WXYZ')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /connect wallet/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^connect wallet$/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect wallet' }));
 

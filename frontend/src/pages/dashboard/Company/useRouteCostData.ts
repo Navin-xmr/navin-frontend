@@ -42,6 +42,8 @@ export interface UseRouteCostDataReturn {
   routeCostData: RouteCostData[];
   routeCostError: string | null;
   isLoading: boolean;
+  /** When the most recent fetch settled, successfully or not. */
+  lastUpdated: Date | null;
 }
 
 /**
@@ -53,6 +55,7 @@ export function useRouteCostData(refreshKey: number): UseRouteCostDataReturn {
   const [routeCostData, setRouteCostData] = useState<RouteCostData[]>([]);
   const [routeCostError, setRouteCostError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,7 +116,10 @@ export function useRouteCostData(refreshKey: number): UseRouteCostDataReturn {
         if (cancelled) return;
         setRouteCostError('Failed to load route cost data');
       } finally {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+          setLastUpdated(new Date());
+        }
       }
     };
 
@@ -121,5 +127,5 @@ export function useRouteCostData(refreshKey: number): UseRouteCostDataReturn {
     return () => { cancelled = true; };
   }, [refreshKey]);
 
-  return { routeCostData, routeCostError, isLoading };
+  return { routeCostData, routeCostError, isLoading, lastUpdated };
 }

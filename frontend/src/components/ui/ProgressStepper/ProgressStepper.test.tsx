@@ -8,22 +8,26 @@ const steps = [
   { label: 'Confirm', description: 'Confirm your details' },
 ];
 
+// currentStep is 1-indexed, matching CompanyRegister's usage.
+const getCircles = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll<HTMLDivElement>('nav div.rounded-full'));
+const getConnectors = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll<HTMLDivElement>('nav div.h-px[aria-hidden="true"]'));
+
 describe('ProgressStepper', () => {
   it('renders the active step with number, aria-current, active label class, and description', () => {
-    const { container } = render(<ProgressStepper steps={steps} currentStep={1} />);
+    const { container } = render(<ProgressStepper steps={steps} currentStep={2} />);
 
-    const nav = screen.getByRole('navigation', { name: 'Progress steps' });
-    expect(nav).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Progress steps' })).toBeInTheDocument();
 
-    const circles = container.querySelectorAll('[data-testid="progress-stepper-circle"]');
+    const circles = getCircles(container);
     expect(circles).toHaveLength(steps.length);
 
     const activeCircle = circles[1];
     expect(activeCircle).toHaveAttribute('aria-current', 'step');
     expect(activeCircle.textContent).toBe('2');
 
-    const activeLabel = screen.getByText('Profile');
-    expect(activeLabel).toHaveClass('text-[#00DAC1]');
+    expect(screen.getByText('Profile')).toHaveClass('text-[#00DAC1]');
 
     expect(screen.getByText('Set up your profile')).toBeInTheDocument();
     expect(screen.queryByText('Create your account')).not.toBeInTheDocument();
@@ -33,34 +37,28 @@ describe('ProgressStepper', () => {
   it('renders a completed step with a check icon, no aria-current, and completed label class', () => {
     const { container } = render(<ProgressStepper steps={steps} currentStep={2} />);
 
-    const circles = container.querySelectorAll('[data-testid="progress-stepper-circle"]');
-    const completedCircle = circles[0];
-
+    const completedCircle = getCircles(container)[0];
     expect(completedCircle).not.toHaveAttribute('aria-current');
     expect(completedCircle.querySelector('svg')).toBeInTheDocument();
-    expect(completedCircle.textContent).not.toBe('1');
+    expect(completedCircle.textContent).toBe('');
 
-    const completedLabel = screen.getByText('Account');
-    expect(completedLabel).toHaveClass('text-[#00DAC1]/70');
+    expect(screen.getByText('Account')).toHaveClass('text-[#00DAC1]/70');
   });
 
   it('renders an upcoming step with number, no aria-current, and upcoming label class', () => {
-    const { container } = render(<ProgressStepper steps={steps} currentStep={0} />);
+    const { container } = render(<ProgressStepper steps={steps} currentStep={1} />);
 
-    const circles = container.querySelectorAll('[data-testid="progress-stepper-circle"]');
-    const upcomingCircle = circles[2];
-
+    const upcomingCircle = getCircles(container)[2];
     expect(upcomingCircle).not.toHaveAttribute('aria-current');
     expect(upcomingCircle.textContent).toBe('3');
 
-    const upcomingLabel = screen.getByText('Confirm');
-    expect(upcomingLabel).toHaveClass('text-[rgba(255,255,255,0.3)]');
+    expect(screen.getByText('Confirm')).toHaveClass('text-[rgba(255,255,255,0.3)]');
   });
 
   it('renders the correct number of connector lines and applies completed background class', () => {
-    const { container } = render(<ProgressStepper steps={steps} currentStep={1} />);
+    const { container } = render(<ProgressStepper steps={steps} currentStep={2} />);
 
-    const connectors = container.querySelectorAll('[aria-hidden="true"][data-testid="progress-stepper-connector"]');
+    const connectors = getConnectors(container);
     expect(connectors).toHaveLength(steps.length - 1);
 
     expect(connectors[0]).toHaveClass('bg-[#00DAC1]');
@@ -68,35 +66,33 @@ describe('ProgressStepper', () => {
   });
 
   it('renders a nav landmark with the correct aria-label', () => {
-    render(<ProgressStepper steps={steps} currentStep={0} />);
+    render(<ProgressStepper steps={steps} currentStep={1} />);
     expect(screen.getByRole('navigation', { name: 'Progress steps' })).toBeInTheDocument();
   });
 
   it('applies a custom className to the nav', () => {
-    render(<ProgressStepper steps={steps} currentStep={0} className="custom-class" />);
-    const nav = screen.getByRole('navigation', { name: 'Progress steps' });
-    expect(nav).toHaveClass('custom-class');
+    render(<ProgressStepper steps={steps} currentStep={1} className="custom-class" />);
+    expect(screen.getByRole('navigation', { name: 'Progress steps' })).toHaveClass('custom-class');
   });
 
   it('renders no connector for a single step', () => {
     const { container } = render(
-      <ProgressStepper steps={[{ label: 'Only', description: 'Only step' }]} currentStep={0} />,
+      <ProgressStepper steps={[{ label: 'Only', description: 'Only step' }]} currentStep={1} />,
     );
-    const connectors = container.querySelectorAll('[aria-hidden="true"][data-testid="progress-stepper-connector"]');
-    expect(connectors).toHaveLength(0);
+    expect(getConnectors(container)).toHaveLength(0);
   });
 
   it('marks all steps completed when currentStep is beyond the last step', () => {
-    const { container } = render(<ProgressStepper steps={steps} currentStep={steps.length} />);
+    const { container } = render(<ProgressStepper steps={steps} currentStep={steps.length + 1} />);
 
-    const circles = container.querySelectorAll('[data-testid="progress-stepper-circle"]');
+    const circles = getCircles(container);
+    expect(circles).toHaveLength(steps.length);
     circles.forEach((circle) => {
       expect(circle).not.toHaveAttribute('aria-current');
       expect(circle.querySelector('svg')).toBeInTheDocument();
     });
 
-    const connectors = container.querySelectorAll('[aria-hidden="true"][data-testid="progress-stepper-connector"]');
-    connectors.forEach((connector) => {
+    getConnectors(container).forEach((connector) => {
       expect(connector).toHaveClass('bg-[#00DAC1]');
     });
   });

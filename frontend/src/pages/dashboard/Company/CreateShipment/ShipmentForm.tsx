@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Loader2, Book } from 'lucide-react';
+import { Loader2, Book } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Combobox from '@components/ui/Combobox';
 import type { ComboboxOption } from '@components/ui/Combobox';

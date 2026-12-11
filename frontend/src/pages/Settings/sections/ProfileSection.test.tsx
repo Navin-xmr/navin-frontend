@@ -5,14 +5,21 @@ import ProfileSection from './ProfileSection';
 
 const mockUseSettings = vi.hoisted(() => ({
   isLoading: false,
-  error: null,
-  success: null,
+  error: null as string | null,
+  success: null as string | null,
   save: vi.fn(),
 }));
 
 vi.mock('../hooks/useSettings', () => ({
   useSettings: () => mockUseSettings,
 }));
+
+/** The avatar file input is visually hidden and driven by the Upload button. */
+function getAvatarInput(container: HTMLElement): HTMLInputElement {
+  const input = container.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) throw new Error('avatar file input not rendered');
+  return input;
+}
 
 describe('ProfileSection', () => {
   beforeEach(() => {
@@ -49,16 +56,16 @@ describe('ProfileSection', () => {
 
   it('allows uploading an avatar photo', async () => {
     const user = userEvent.setup();
-    render(<ProfileSection isCompany={false} />);
+    const { container } = render(<ProfileSection isCompany={false} />);
 
     const file = new File(['avatar'], 'avatar.png', { type: 'image/png' });
-    const input = screen.getByRole('button', { name: /upload photo/i }).parentElement?.querySelector('input[type="file"]');
-    
-    expect(input).toBeInTheDocument();
-    if (input) {
-      await user.upload(input, file);
-      expect(URL.createObjectURL).toHaveBeenCalledWith(file);
-    }
+    const input = getAvatarInput(container);
+    expect(input).toHaveAttribute('accept', 'image/*');
+
+    await user.upload(input, file);
+
+    expect(URL.createObjectURL).toHaveBeenCalledWith(file);
+    expect(screen.getByAltText('Avatar preview')).toHaveAttribute('src', 'blob:mock-url');
   });
 
   it('allows clicking avatar circle to upload photo', async () => {
@@ -163,22 +170,16 @@ describe('ProfileSection', () => {
 
   it('revokes blob URL when avatar changes', async () => {
     const user = userEvent.setup();
-    render(<ProfileSection isCompany={false} />);
+    const { container } = render(<ProfileSection isCompany={false} />);
+    const input = getAvatarInput(container);
 
-    const input = screen.getByRole('button', { name: /upload photo/i }).parentElement?.querySelector('input[type="file"]');
-    
-    if (input) {
-      // Upload first file
-      const file1 = new File(['avatar1'], 'avatar1.png', { type: 'image/png' });
-      await user.upload(input, file1);
+    await user.upload(input, new File(['avatar1'], 'avatar1.png', { type: 'image/png' }));
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
 
-      // Upload second file
-      const file2 = new File(['avatar2'], 'avatar2.png', { type: 'image/png' });
-      await user.upload(input, file2);
+    await user.upload(input, new File(['avatar2'], 'avatar2.png', { type: 'image/png' }));
 
-      // Should revoke the first blob URL
-      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
-    }
+    // The first blob URL is released once it is replaced.
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
   });
 
   it('has proper placeholders for inputs', () => {

@@ -1,9 +1,13 @@
 import React from 'react';
-import type { ComboboxOption } from '@components/ui/Combobox';
+
+export interface TemplateOption {
+  id: string;
+  label: string;
+}
 
 export interface TemplateSelectorProps {
   selectedTemplateId: string;
-  templateOptions: ComboboxOption[];
+  templateOptions: TemplateOption[];
   templatesLoading: boolean;
   noTemplates: boolean;
   onTemplateChange: (templateId: string) => void;
